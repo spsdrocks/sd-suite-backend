@@ -1,15 +1,22 @@
+from typing import Annotated
+
 from fastapi import APIRouter, Depends
-from sqlalchemy.orm import Session
+from psycopg import Connection
 from sqlalchemy import text
+
 from src.storage.postgres import get_db
 
 router = APIRouter()
+
+PGConn = Annotated[Connection, Depends(get_db)]
+
 
 @router.get("/")
 def read_root():
     return {"status": "healthy"}
 
+
 @router.get("/db-health")
-def check_db(db: Session = Depends(get_db)):
+def check_db(db: PGConn):
     result = db.execute(text("SELECT 1")).scalar()
     return {"database": "connected", "result": result}
