@@ -1,3 +1,5 @@
+# Build
+
 .PHONY: up-local down-local up down
 
 build-up-local:
@@ -8,3 +10,16 @@ build-down-local:
 
 build-up:
 	docker compose --env-file .env -f docker-compose.yml up --build -d
+
+
+# Lint
+
+.PHONY: lint format check
+
+format:
+	uv run ruff check --fix .
+	uv run ruff format .
+
+lint:
+	uv run ruff check .
+	uv run ruff format --check .
