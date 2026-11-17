@@ -1,0 +1,12 @@
+[project]
+name = "sd-suite-backend"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi>=0.163.0",
+    "psycopg[binary]>=3.3.9",
+    "sqlalchemy>=2.1.8",
+    "uvicorn>=0.54.0",
+]
