@@ -1,28 +1,78 @@
+# Services shared by local development and the home server.
+# Always combine with docker-compose.local.yml or docker-compose.prod.yml.
+
+x-affine: &affine
+  image: ghcr.io/toeverything/affine:${AFFINE_REVISION:-stable}
+  volumes:
+    - ${AFFINE_STORAGE:-affine_storage}:/root/.affine/storage
+    - ${AFFINE_CONFIG:-affine_config}:/root/.affine/config
+
 services:
+  gateway:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    volumes:
+      - ./gateway/Caddyfile:/etc/caddy/Caddyfile:ro
+
   api:
     build: .
-    restart: always
-    ports:
-      - "8000:8000"
-    env_file:
-      - .env.prod
-    depends_on:
-      db:
-        condition: service_healthy
-    command: uvicorn src.main:app --host 0.0.0.0 --port 8000 --workers 4
 
   db:
     image: postgres:17-alpine
-    restart: always
-    env_file:
-      - .env.prod
-    volumes:
-      - postgres_prod_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  affine:
+    <<: *affine
+    restart: unless-stopped
+    depends_on:
+      affine-db:
+        condition: service_healthy
+      affine-redis:
+        condition: service_healthy
+      affine-migration:
+        condition: service_completed_successfully
+
+  affine-migration:
+    <<: *affine
+    command: ["sh", "-c", "node ./scripts/self-host-predeploy.js"]
+    depends_on:
+      affine-db:
+        condition: service_healthy
+      affine-redis:
+        condition: service_healthy
+
+  affine-db:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    volumes:
+      - ${AFFINE_DB_DATA:-affine_db}:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  affine-redis:
+    image: redis:8-alpine
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
       interval: 10s
       timeout: 5s
       retries: 5
 
+  suwayomi:
+    image: ghcr.io/suwayomi/suwayomi-server:${SUWAYOMI_TAG:-stable}
+    restart: unless-stopped
+    volumes:
+      - suwayomi_data:/home/suwayomi/.local/share/Tachidesk
+
 volumes:
-  postgres_prod_data:
+  affine_storage:
+  affine_config:
+  affine_db:
+  suwayomi_data:
