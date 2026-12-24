@@ -1,0 +1,3 @@
+# Everything goes to the gateway, which routes by hostname.
+ingress:
+  - service: http://gateway:80

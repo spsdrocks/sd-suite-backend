@@ -1,15 +1,26 @@
 # Build
 
-.PHONY: up-local down-local up down db-up-local
+LOCAL = docker compose --env-file .env.local -f docker-compose.yml -f docker-compose.local.yml
+PROD = docker compose --env-file .env -f docker-compose.yml -f docker-compose.prod.yml
+
+.PHONY: build-up-local build-down-local build-up build-up-no-tunnel build-down
 
 build-up-local:
-	docker compose --env-file .env.local -f docker-compose.local.yml up --build
+	$(LOCAL) up --build
 
 build-down-local:
-	docker compose --env-file .env.local -f docker-compose.local.yml down
+	$(LOCAL) down
 
+# Home server, published through the Cloudflare tunnel
 build-up:
-	docker compose --env-file .env -f docker-compose.yml up --build -d
+	$(PROD) --profile tunnel up --build -d
+
+# Home server build without the tunnel, for checking it first
+build-up-no-tunnel:
+	$(PROD) up --build -d
+
+build-down:
+	$(PROD) --profile tunnel down
 
 
 # Alembic

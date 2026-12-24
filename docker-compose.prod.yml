@@ -1,0 +1,82 @@
+# Home server. Values come from .env (see .env.example).
+name: sd-suite
+
+x-affine-env: &affine-env
+  REDIS_SERVER_HOST: affine-redis
+  DATABASE_URL: postgresql://${AFFINE_DB_USERNAME:?}:${AFFINE_DB_PASSWORD:?}@affine-db:5432/${AFFINE_DB_DATABASE:-affine}
+  AFFINE_SERVER_HOST: affine.${DOMAIN:?}
+  AFFINE_SERVER_HTTPS: "true"
+  AFFINE_SERVER_EXTERNAL_URL: https://affine.${DOMAIN:?}
+  AFFINE_INDEXER_ENABLED: "false"
+
+services:
+  gateway:
+    ports:
+      # Only for checks on the server itself. Public traffic uses the tunnel.
+      - "127.0.0.1:${GATEWAY_PORT:-8080}:80"
+    environment:
+      SUITE_HOST: suite.${DOMAIN:?}
+      AUTH_HOST: auth.${DOMAIN:?}
+      API_HOST: api.${DOMAIN:?}
+      AFFINE_HOST: affine.${DOMAIN:?}
+      MANGA_HOST: manga.${DOMAIN:?}
+      FRONTEND_UPSTREAM: frontend:3000
+      SUITE_AUTH: ${SUITE_AUTH:-auth_off}
+      AFFINE_AUTH: ${AFFINE_AUTH:-auth_off}
+      MANGA_AUTH: ${MANGA_AUTH:-auth_off}
+
+  frontend:
+    build: ${FRONTEND_PATH:-../sd-suite-frontend}
+    restart: unless-stopped
+
+  api:
+    restart: unless-stopped
+    env_file:
+      - ${API_ENV_FILE:-.env}
+    depends_on:
+      db:
+        condition: service_healthy
+    command: uvicorn src.main:app --host 0.0.0.0 --port 8000 --workers 4
+
+  db:
+    restart: unless-stopped
+    env_file:
+      - ${API_ENV_FILE:-.env}
+    volumes:
+      - postgres_prod_data:/var/lib/postgresql/data
+
+  affine:
+    environment: *affine-env
+
+  affine-migration:
+    environment: *affine-env
+
+  affine-db:
+    environment:
+      POSTGRES_USER: ${AFFINE_DB_USERNAME:?}
+      POSTGRES_PASSWORD: ${AFFINE_DB_PASSWORD:?}
+      POSTGRES_DB: ${AFFINE_DB_DATABASE:-affine}
+
+  suwayomi:
+    environment:
+      # Suwayomi has no login unless one is set here.
+      AUTH_MODE: ${SUWAYOMI_AUTH_MODE:-basic_auth}
+      AUTH_USERNAME: ${SUWAYOMI_USERNAME:?}
+      AUTH_PASSWORD: ${SUWAYOMI_PASSWORD:?}
+
+  cloudflared:
+    # Opt-in, so a test run never joins the live tunnel.
+    profiles: [tunnel]
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: tunnel --no-autoupdate --config /etc/cloudflared/config.yml run --credentials-file /etc/cloudflared/credentials.json ${TUNNEL_NAME:-affine}
+    volumes:
+      - ./cloudflared/config.yml:/etc/cloudflared/config.yml:ro
+      - ${TUNNEL_CREDENTIALS:-./cloudflared/credentials.json}:/etc/cloudflared/credentials.json:ro
+    depends_on:
+      - gateway
+
+volumes:
+  postgres_prod_data:
+  suwayomi_data:
+    name: ${SUWAYOMI_VOLUME:-sd-suite_suwayomi_data}
