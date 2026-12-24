@@ -14,6 +14,7 @@ config = context.config
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
+
 def get_database_url() -> str:
     url = os.getenv("DATABASE_URL")
     if not url:
@@ -65,9 +66,7 @@ def run_migrations_online() -> None:
     )
 
     with connectable.connect() as connection:
-        context.configure(
-            connection=connection, target_metadata=get_target_metadata()
-        )
+        context.configure(connection=connection, target_metadata=get_target_metadata())
 
         with context.begin_transaction():
             context.run_migrations()
