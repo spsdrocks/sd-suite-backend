@@ -57,13 +57,6 @@ services:
       POSTGRES_PASSWORD: ${AFFINE_DB_PASSWORD:?}
       POSTGRES_DB: ${AFFINE_DB_DATABASE:-affine}
 
-  suwayomi:
-    environment:
-      # Suwayomi has no login unless one is set here.
-      AUTH_MODE: ${SUWAYOMI_AUTH_MODE:-basic_auth}
-      AUTH_USERNAME: ${SUWAYOMI_USERNAME:?}
-      AUTH_PASSWORD: ${SUWAYOMI_PASSWORD:?}
-
   cloudflared:
     # Opt-in, so a test run never joins the live tunnel.
     profiles: [tunnel]
