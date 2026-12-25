@@ -23,6 +23,8 @@ RUN adduser --disabled-password --gecos "" appuser
 
 COPY --from=builder --chown=appuser:appuser /code/.venv /code/.venv
 COPY --chown=appuser:appuser ./src /code/src
+COPY --chown=appuser:appuser alembic.ini /code/
+COPY --chown=appuser:appuser ./alembic /code/alembic
 
 USER appuser
 

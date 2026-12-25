@@ -49,7 +49,9 @@ Local data is separate from the home server's. Stop with `make build-down-local`
 
 4. `make build-up`
 
-The image does not run database migrations; run Alembic yourself.
+Each deploy runs the database migrations before the API starts. If one fails, the
+API does not start; see `docker compose logs migrate` (with the same `--env-file`
+and `-f` flags as below).
 
 ## Moving an existing AFFiNE install
 
