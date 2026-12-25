@@ -53,9 +53,35 @@ http://{$API_HOST} {
 	reverse_proxy api:8000
 }
 
+# AFFiNE signs in only through the suite (OpenID Connect, see src/api/oidc).
 http://{$AFFINE_HOST} {
-	import {$AFFINE_AUTH:auth_off}
-	reverse_proxy affine:3010
+	route {
+		import {$AFFINE_AUTH:auth_off}
+
+		# AFFiNE's own password and email-link sign-in.
+		@own_auth path /api/auth/sign-in /api/auth/magic-link
+		respond @own_auth 403
+
+		# Our page instead of AFFiNE's two sign-in pages.
+		@sso path /suite/sign-in /oauth/login /oauth/callback
+		handle @sso {
+			root * /srv/suite
+			rewrite * /affine-sign-in.html
+			header Cache-Control no-store
+			file_server
+		}
+
+		# A page load without an AFFiNE session starts the suite sign-in.
+		@signed_out {
+			method GET
+			header Accept *text/html*
+			not header Cookie *affine_session=*
+			not path /api/*
+		}
+		redir @signed_out /suite/sign-in?next={path} 302
+
+		reverse_proxy affine:3010
+	}
 }
 
 http://{$MANGA_HOST} {

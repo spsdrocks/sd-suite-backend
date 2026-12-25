@@ -74,6 +74,23 @@ docker compose --env-file .env -f docker-compose.yml -f docker-compose.prod.yml 
 make build-up
 ```
 
+## AFFiNE sign-in
+
+AFFiNE has no login of its own here. The API is its OpenID Connect provider, so
+signing in to the suite signs you in to AFFiNE.
+
+- Set `AFFINE_OIDC_SECRET` in the env file.
+- Accounts are matched by email. An existing AFFiNE account is reused only if
+  its email is the same as the suite account's.
+- A new email gets a new AFFiNE account. On a fresh install, make yourself an
+  AFFiNE admin if you need the `/admin` panel.
+- The gateway blocks AFFiNE's password and email-link sign-in. AFFiNE's desktop
+  and mobile apps are not supported.
+- `gateway/affine-sign-in.html` replaces AFFiNE's `/oauth/login` and
+  `/oauth/callback` pages. Check sign-in after upgrading AFFiNE.
+- Signing out of the suite does not end the AFFiNE session. With
+  `AFFINE_AUTH=auth_forward` the gateway still blocks it.
+
 ## Protecting subdomains
 
 Off by default. When the API has `GET /auth/verify`, set `SUITE_AUTH`,

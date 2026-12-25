@@ -8,6 +8,7 @@ x-affine-env: &affine-env
   AFFINE_SERVER_HTTPS: "false"
   AFFINE_SERVER_EXTERNAL_URL: http://affine.sd.localhost:${GATEWAY_PORT:-8080}
   AFFINE_INDEXER_ENABLED: "false"
+  AFFINE_OIDC_SECRET: ${AFFINE_OIDC_SECRET:?}
 
 services:
   gateway:
@@ -35,6 +36,7 @@ services:
       - .env.local
     environment:
       DATABASE_URL: postgresql+psycopg://local:password@db:5432/sd_suite_pg_local
+      AFFINE_URL: http://affine.sd.localhost:${GATEWAY_PORT:-8080}
     depends_on:
       db:
         condition: service_healthy

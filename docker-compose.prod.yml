@@ -8,6 +8,7 @@ x-affine-env: &affine-env
   AFFINE_SERVER_HTTPS: "true"
   AFFINE_SERVER_EXTERNAL_URL: https://affine.${DOMAIN:?}
   AFFINE_INDEXER_ENABLED: "false"
+  AFFINE_OIDC_SECRET: ${AFFINE_OIDC_SECRET:?}
 
 services:
   gateway:
@@ -43,6 +44,8 @@ services:
     restart: unless-stopped
     env_file:
       - ${API_ENV_FILE:-.env}
+    environment:
+      AFFINE_URL: https://affine.${DOMAIN:?}
     depends_on:
       db:
         condition: service_healthy
