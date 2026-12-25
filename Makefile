@@ -6,7 +6,7 @@ PROD = docker compose --env-file .env -f docker-compose.yml -f docker-compose.pr
 .PHONY: build-up-local build-down-local build-up build-up-no-tunnel build-down
 
 build-up-local:
-	$(LOCAL) up --build
+	$(LOCAL) up --build -d
 
 build-down-local:
 	$(LOCAL) down
@@ -54,3 +54,16 @@ format:
 lint:
 	uv run ruff check .
 	uv run ruff format --check .
+
+
+# Accounts
+
+.PHONY: create-user create-user-prod
+
+create-user: export DATABASE_URL = $(LOCAL_DATABASE_URL)
+create-user:
+	uv run --cache-dir "$(UV_CACHE_DIR)" python -m src.scripts.create_user
+
+# Home server: runs inside the running API container
+create-user-prod:
+	$(PROD) exec api python -m src.scripts.create_user

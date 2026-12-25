@@ -17,13 +17,13 @@ Browser -> Cloudflare -> cloudflared -> gateway (Caddy) -> frontend  suite. / au
 2. Here: `make build-up-local`
 3. In the frontend repo: `npm install`, then `npm run dev`
 
-| App      | URL                          |
-| -------- | ---------------------------- |
-| Suite    | http://suite.localhost:8080  |
-| Auth     | http://auth.localhost:8080   |
-| API      | http://api.localhost:8080    |
-| AFFiNE   | http://affine.localhost:8080 |
-| Suwayomi | http://manga.localhost:8080  |
+| App      | URL                             |
+| -------- | ------------------------------- |
+| Suite    | http://suite.sd.localhost:8080  |
+| Auth     | http://auth.sd.localhost:8080   |
+| API      | http://api.sd.localhost:8080    |
+| AFFiNE   | http://affine.sd.localhost:8080 |
+| Suwayomi | http://manga.sd.localhost:8080  |
 
 Local data is separate from the home server's. Stop with `make build-down-local`.
 
@@ -49,7 +49,9 @@ Local data is separate from the home server's. Stop with `make build-down-local`
 
 4. `make build-up`
 
-The image does not run database migrations; run Alembic yourself.
+Each deploy runs the database migrations before the API starts. If one fails, the
+API does not start; see `docker compose logs migrate` (with the same `--env-file`
+and `-f` flags as below).
 
 ## Moving an existing AFFiNE install
 
@@ -71,6 +73,23 @@ docker compose --env-file .env -f docker-compose.yml -f docker-compose.prod.yml 
 docker compose --env-file .env -f docker-compose.yml -f docker-compose.prod.yml exec affine-db pg_restore -U affine -d affine --no-owner /tmp/affine.backup
 make build-up
 ```
+
+## AFFiNE sign-in
+
+AFFiNE has no login of its own here. The API is its OpenID Connect provider, so
+signing in to the suite signs you in to AFFiNE.
+
+- Set `AFFINE_OIDC_SECRET` in the env file.
+- Accounts are matched by email. An existing AFFiNE account is reused only if
+  its email is the same as the suite account's.
+- A new email gets a new AFFiNE account. On a fresh install, make yourself an
+  AFFiNE admin if you need the `/admin` panel.
+- The gateway blocks AFFiNE's password and email-link sign-in. AFFiNE's desktop
+  and mobile apps are not supported.
+- `gateway/affine-sign-in.html` replaces AFFiNE's `/oauth/login` and
+  `/oauth/callback` pages. Check sign-in after upgrading AFFiNE.
+- Signing out of the suite does not end the AFFiNE session. With
+  `AFFINE_AUTH=auth_forward` the gateway still blocks it.
 
 ## Protecting subdomains
 

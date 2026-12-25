@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Signing in</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body { display: grid; place-content: center; min-height: 100vh; margin: 0;
+           font-family: system-ui, sans-serif; text-align: center; }
+  </style>
+</head>
+<body>
+  <main id="status">Signing in...</main>
+  <script>
+    // Signs AFFiNE in with the suite account. Replaces AFFiNE's own
+    // /oauth/login and /oauth/callback pages, which fail on a first visit.
+    async function post(url, body) {
+      const response = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.message ?? response.statusText);
+      return result;
+    }
+
+    // Where to go afterwards: a page on this site, never the sign-in pages.
+    function destination(value) {
+      const url = new URL(value || "/", location.origin);
+      const isSignIn = /^\/(sign-?in|signIn|oauth|suite)(\/|$)/i.test(url.pathname);
+      if (url.origin !== location.origin || isSignIn) return "/";
+      return url.pathname + url.search + url.hash;
+    }
+
+    async function start(params) {
+      const nonce = crypto.getRandomValues(new Uint32Array(4)).join("-");
+      sessionStorage.setItem("suite-nonce", nonce);
+      sessionStorage.setItem("suite-next",
+        destination(params.get("next") ?? params.get("redirect_uri")));
+
+      const { url } = await post("/api/oauth/preflight",
+        { provider: "OIDC", client: "web", client_nonce: nonce });
+      location.replace(url);
+    }
+
+    async function finish(params) {
+      await post("/api/oauth/callback", {
+        code: params.get("code"),
+        state: params.get("state"),
+        client_nonce: sessionStorage.getItem("suite-nonce"),
+      });
+      location.replace(destination(sessionStorage.getItem("suite-next")));
+    }
+
+    const params = new URLSearchParams(location.search);
+    const step = location.pathname === "/oauth/callback" ? finish : start;
+
+    step(params).catch((error) => {
+      const retry = document.createElement("a");
+      retry.href = "/suite/sign-in";
+      retry.textContent = "Try again";
+      document.getElementById("status")
+        .replaceChildren(`Could not sign in: ${error.message} `, retry);
+    });
+  </script>
+</body>
+</html>

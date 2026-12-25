@@ -8,6 +8,7 @@ x-affine-env: &affine-env
   AFFINE_SERVER_HTTPS: "true"
   AFFINE_SERVER_EXTERNAL_URL: https://affine.${DOMAIN:?}
   AFFINE_INDEXER_ENABLED: "false"
+  AFFINE_OIDC_SECRET: ${AFFINE_OIDC_SECRET:?}
 
 services:
   gateway:
@@ -29,13 +30,27 @@ services:
     build: ${FRONTEND_PATH:-../sd-suite-frontend}
     restart: unless-stopped
 
-  api:
-    restart: unless-stopped
+  # Runs once on each deploy. The API starts only after it succeeds.
+  migrate:
+    build: .
+    command: alembic upgrade head
     env_file:
       - ${API_ENV_FILE:-.env}
     depends_on:
       db:
         condition: service_healthy
+
+  api:
+    restart: unless-stopped
+    env_file:
+      - ${API_ENV_FILE:-.env}
+    environment:
+      AFFINE_URL: https://affine.${DOMAIN:?}
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     command: uvicorn src.main:app --host 0.0.0.0 --port 8000 --workers 4
 
   db:

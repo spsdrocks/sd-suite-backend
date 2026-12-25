@@ -6,6 +6,7 @@ x-affine: &affine
   volumes:
     - ${AFFINE_STORAGE:-affine_storage}:/root/.affine/storage
     - ${AFFINE_CONFIG:-affine_config}:/root/.affine/config
+    - ./affine:/suite:ro
 
 services:
   gateway:
@@ -13,6 +14,7 @@ services:
     restart: unless-stopped
     volumes:
       - ./gateway/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./gateway/affine-sign-in.html:/srv/suite/affine-sign-in.html:ro
 
   api:
     build: .
@@ -28,6 +30,8 @@ services:
   affine:
     <<: *affine
     restart: unless-stopped
+    # Points AFFiNE's sign-in at the suite before it starts.
+    command: ["sh", "-c", "node /suite/write-config.js && exec node ./dist/main.js"]
     depends_on:
       affine-db:
         condition: service_healthy
