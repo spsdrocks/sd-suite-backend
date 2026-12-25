@@ -33,15 +33,15 @@ RefreshCookie = Annotated[str | None, Cookie()]
 @router.post("/login")
 def login(body: schemas.LoginRequest, response: Response, db: PGConn) -> None:
     """Authenticate a user and set access and refresh cookies.
-    
+
     Args:
         body (schemas.LoginRequest): The login request data.
         response (Response): The response object.
         db (PGConn): The database connection.
-    
+
     Raises:
         HTTPException: If the user is not found or the password is invalid."""
-    
+
     # Get the user by email
     email = body.email.strip().lower()
     user = db.execute(
@@ -85,7 +85,7 @@ def refresh_token(
     response: Response, db: PGConn, refresh_token: RefreshCookie = None
 ) -> None:
     """Refresh the access token using a valid refresh token.
-    
+
     Args:
         response (Response): The response object.
         db (PGConn): The database connection.
@@ -119,8 +119,8 @@ def refresh_token(
 @router.post("/logout")
 def logout(response: Response, db: PGConn, refresh_token: RefreshCookie = None) -> None:
     """Clear the access and refresh cookies, and delete the refresh token from the database.
-    
-    Args: 
+
+    Args:
         response (Response): The response object.
         db (PGConn): The database connection.
         refresh_token (RefreshCookie): The refresh token from the cookie.
@@ -141,7 +141,7 @@ def logout(response: Response, db: PGConn, refresh_token: RefreshCookie = None) 
 @router.get("/me")
 def get_current_user(user: CurrentUser) -> schemas.UserResponse:
     """Return the currently authenticated user's information.
-    
+
     Args:
         user (CurrentUser): The currently authenticated user.
 
@@ -157,13 +157,13 @@ def verify_token(request: Request) -> Response:
 
     Redirect the user to the Login page if they are not authenticated.
 
-    Args: 
+    Args:
         request (Request): The incoming request.
 
     Returns:
         Response: The response object.
     """
-    
+
     # If the user has a valid access token return their information
     user = read_access_token(request.cookies.get(ACCESS_COOKIE))
     if user:

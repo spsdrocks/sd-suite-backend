@@ -36,7 +36,7 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
 
 def create_access_token(user_id: int, email: str) -> str:
     """Return a signed JWT identifying the user.
-    
+
     Args:
         user_id (int): The ID of the user.
         email (str): The email of the user.
@@ -54,7 +54,7 @@ def create_access_token(user_id: int, email: str) -> str:
 
 def read_access_token(token: str | None) -> dict | None:
     """Reads and decodes a JWT, returning its claims or None if invalid.
-    
+
     Args:
         token (str | None): The JWT to decode.
 
@@ -76,7 +76,7 @@ def read_access_token(token: str | None) -> dict | None:
 
 def create_refresh_token() -> str:
     """Creates a new random refresh token.
-    
+
     Returns:
         str: The new refresh token.
     """
@@ -85,9 +85,9 @@ def create_refresh_token() -> str:
 
 def hash_refresh_token(token: str) -> str:
     """Hash a refresh token.
-    
+
     Only this hash is stored, so a database leak does not expose tokens.
-    
+
     Args:
         token (str): The refresh token to hash.
 
@@ -149,7 +149,7 @@ def set_refresh_cookie(response: Response, token: str) -> None:
 
 def clear_auth_cookies(response: Response) -> None:
     """Clear the access and refresh token cookies on the response.
-    
+
     Args:
         response (Response): The response object.
     """
@@ -161,7 +161,7 @@ def require_user(
     access_token: Annotated[str | None, Cookie()] = None,
 ) -> dict:
     """Dependency for private routes: the signed-in user's claims, or a 401.
-    
+
     Args:
         access_token (str | None): The access token from the cookie.
 
