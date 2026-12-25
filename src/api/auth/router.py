@@ -22,6 +22,11 @@ from src.api.auth.dependencies import (
     set_refresh_cookie,
     verify_password,
 )
+from src.api.auth.rate_limit import (
+    clear_login_attempts,
+    client_key,
+    record_login_attempt,
+)
 from src.storage.postgres import get_db
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -31,16 +36,23 @@ RefreshCookie = Annotated[str | None, Cookie()]
 
 
 @router.post("/login")
-def login(body: schemas.LoginRequest, response: Response, db: PGConn) -> None:
+def login(
+    body: schemas.LoginRequest, request: Request, response: Response, db: PGConn
+) -> None:
     """Authenticate a user and set access and refresh cookies.
 
     Args:
         body (schemas.LoginRequest): The login request data.
+        request (Request): The incoming request.
         response (Response): The response object.
         db (PGConn): The database connection.
 
     Raises:
-        HTTPException: If the user is not found or the password is invalid."""
+        HTTPException: If the user is not found or the password is invalid (401),
+            or the client has tried too many times (429)."""
+
+    client = client_key(request)
+    record_login_attempt(db, client)
 
     # Get the user by email
     email = body.email.strip().lower()
@@ -73,6 +85,7 @@ def login(body: schemas.LoginRequest, response: Response, db: PGConn) -> None:
             "expires_at": datetime.now(UTC) + REFRESH_TTL,
         },
     )
+    clear_login_attempts(db, client)
     db.commit()
 
     # Set cookies for access and refresh tokens

@@ -74,6 +74,18 @@ docker compose --env-file .env -f docker-compose.yml -f docker-compose.prod.yml 
 make build-up
 ```
 
+## Login limit
+
+Each address gets 10 login attempts in 15 minutes, then a 429 until the 15
+minutes are up. A successful login resets the count. The address comes from
+Cloudflare's `CF-Connecting-IP` header.
+
+To lift a block early:
+
+```
+docker compose --env-file .env -f docker-compose.yml -f docker-compose.prod.yml exec db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "DELETE FROM login_attempts"'
+```
+
 ## AFFiNE sign-in
 
 AFFiNE has no login of its own here. The API is its OpenID Connect provider, so
