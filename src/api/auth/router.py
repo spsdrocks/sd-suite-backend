@@ -54,7 +54,7 @@ def login(body: schemas.LoginRequest, response: Response, db: PGConn) -> None:
 
     # Handle missing user
     if not user:
-        raise HTTPException(status_code=401, detail="No user found with that email.")
+        raise HTTPException(status_code=401, detail="Invalid email or password.")
 
     # Verify password and handle incorrect password
     if not verify_password(body.password, user.password_hash):
