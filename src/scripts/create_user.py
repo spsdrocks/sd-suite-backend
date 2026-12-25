@@ -16,7 +16,16 @@ MIN_PASSWORD_LENGTH = 8
 
 
 def create_user(db: Session, email: str, password: str) -> int | None:
-    """Return the new user's id, or None if the email is already taken."""
+    """Return the new user's id, or None if the email is already taken.
+    
+    Args:
+        db: A SQLAlchemy session.
+        email: The user's email address.
+        password: The user's password.
+
+    Returns:
+        The new user's id, or None if the email is already taken.
+    """
     user_id = db.execute(
         text("""
             INSERT INTO users (email, password_hash)
@@ -34,6 +43,8 @@ def create_user(db: Session, email: str, password: str) -> int | None:
 
 
 def main() -> None:
+    """Create a new user account."""
+    
     email = (sys.argv[1] if len(sys.argv) > 1 else input("Email: ")).strip().lower()
     if "@" not in email:
         sys.exit("Enter a valid email address.")
