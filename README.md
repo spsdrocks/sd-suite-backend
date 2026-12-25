@@ -17,13 +17,13 @@ Browser -> Cloudflare -> cloudflared -> gateway (Caddy) -> frontend  suite. / au
 2. Here: `make build-up-local`
 3. In the frontend repo: `npm install`, then `npm run dev`
 
-| App      | URL                          |
-| -------- | ---------------------------- |
-| Suite    | http://suite.localhost:8080  |
-| Auth     | http://auth.localhost:8080   |
-| API      | http://api.localhost:8080    |
-| AFFiNE   | http://affine.localhost:8080 |
-| Suwayomi | http://manga.localhost:8080  |
+| App      | URL                             |
+| -------- | ------------------------------- |
+| Suite    | http://suite.sd.localhost:8080  |
+| Auth     | http://auth.sd.localhost:8080   |
+| API      | http://api.sd.localhost:8080    |
+| AFFiNE   | http://affine.sd.localhost:8080 |
+| Suwayomi | http://manga.sd.localhost:8080  |
 
 Local data is separate from the home server's. Stop with `make build-down-local`.
 

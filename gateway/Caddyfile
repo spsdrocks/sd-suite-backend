@@ -16,7 +16,6 @@
 
 # Asks the API about each request. A 2xx answer lets it through; any other
 # answer (a redirect to the login page, a 401) is returned to the browser.
-# The API has no /auth/verify yet, so turning this on now blocks the site.
 (auth_forward) {
 	forward_auth api:8000 {
 		uri /auth/verify
@@ -24,15 +23,29 @@
 	}
 }
 
+# The frontend calls the API on its own origin: /api/auth/login reaches the
+# API as /auth/login. Not behind forward_auth: the API checks its own requests.
+(api_path) {
+	handle_path /api/* {
+		reverse_proxy api:8000
+	}
+}
+
 # Next.js serves both the suite and the login pages (see src/proxy.ts).
 http://{$SUITE_HOST} {
-	import {$SUITE_AUTH:auth_off}
-	reverse_proxy {$FRONTEND_UPSTREAM}
+	import api_path
+	handle {
+		import {$SUITE_AUTH:auth_off}
+		reverse_proxy {$FRONTEND_UPSTREAM}
+	}
 }
 
 # Never protected: this is where people sign in.
 http://{$AUTH_HOST} {
-	reverse_proxy {$FRONTEND_UPSTREAM}
+	import api_path
+	handle {
+		reverse_proxy {$FRONTEND_UPSTREAM}
+	}
 }
 
 # Not behind forward_auth: the API checks its own requests.

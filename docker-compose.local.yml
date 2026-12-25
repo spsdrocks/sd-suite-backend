@@ -1,12 +1,12 @@
-# Local development. Browsers resolve *.localhost to this machine.
+# Local development. Browsers resolve *.sd.localhost to this machine.
 # The frontend runs on the host with `npm run dev` for hot reload.
 
 x-affine-env: &affine-env
   REDIS_SERVER_HOST: affine-redis
   DATABASE_URL: postgresql://affine:affine@affine-db:5432/affine
-  AFFINE_SERVER_HOST: affine.localhost
+  AFFINE_SERVER_HOST: affine.sd.localhost
   AFFINE_SERVER_HTTPS: "false"
-  AFFINE_SERVER_EXTERNAL_URL: http://affine.localhost:${GATEWAY_PORT:-8080}
+  AFFINE_SERVER_EXTERNAL_URL: http://affine.sd.localhost:${GATEWAY_PORT:-8080}
   AFFINE_INDEXER_ENABLED: "false"
 
 services:
@@ -16,11 +16,11 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"
     environment:
-      SUITE_HOST: suite.localhost
-      AUTH_HOST: auth.localhost
-      API_HOST: api.localhost
-      AFFINE_HOST: affine.localhost
-      MANGA_HOST: manga.localhost
+      SUITE_HOST: suite.sd.localhost
+      AUTH_HOST: auth.sd.localhost
+      API_HOST: api.sd.localhost
+      AFFINE_HOST: affine.sd.localhost
+      MANGA_HOST: manga.sd.localhost
       FRONTEND_UPSTREAM: ${FRONTEND_UPSTREAM:-host.docker.internal:3000}
       SUITE_AUTH: ${SUITE_AUTH:-auth_off}
       AFFINE_AUTH: ${AFFINE_AUTH:-auth_off}

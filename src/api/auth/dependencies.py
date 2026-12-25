@@ -10,7 +10,7 @@ from pwdlib import PasswordHash
 
 ACCESS_COOKIE = "access_token"
 REFRESH_COOKIE = "refresh_token"
-REFRESH_PATH = "/auth"
+REFRESH_PATH = "/api/auth"
 
 ACCESS_TTL = timedelta(hours=12)
 REFRESH_TTL = timedelta(days=30)
