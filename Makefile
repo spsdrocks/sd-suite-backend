@@ -6,7 +6,7 @@ PROD = docker compose --env-file .env -f docker-compose.yml -f docker-compose.pr
 .PHONY: build-up-local build-down-local build-up build-up-no-tunnel build-down
 
 build-up-local:
-	$(LOCAL) up --build
+	$(LOCAL) up --build -d
 
 build-down-local:
 	$(LOCAL) down
