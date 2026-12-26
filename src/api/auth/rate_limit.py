@@ -58,7 +58,7 @@ def record_login_attempt(db: Session, client: str) -> None:
     Raises:
         HTTPException: If the client is over the limit (429).
     """
-    
+
     db.execute(
         text("""
             DELETE FROM login_attempts
