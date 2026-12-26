@@ -58,8 +58,9 @@ http://{$AFFINE_HOST} {
 	route {
 		import {$AFFINE_AUTH:auth_off}
 
-		# AFFiNE's own password and email-link sign-in.
-		@own_auth path /api/auth/sign-in /api/auth/magic-link
+		# AFFiNE's own password and email-link sign-in. The /* matters: AFFiNE
+		# also answers to these paths with a trailing slash.
+		@own_auth path /api/auth/sign-in /api/auth/sign-in/* /api/auth/magic-link /api/auth/magic-link/*
 		respond @own_auth 403
 
 		# Our page instead of AFFiNE's two sign-in pages.
