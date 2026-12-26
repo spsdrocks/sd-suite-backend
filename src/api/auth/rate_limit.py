@@ -28,6 +28,7 @@ def client_key(request: Request) -> str:
     Returns:
         str: An IPv4 address, or the /64 network of an IPv6 address.
     """
+
     value = request.headers.get("cf-connecting-ip") or (
         request.client.host if request.client else ""
     )
@@ -40,7 +41,7 @@ def client_key(request: Request) -> str:
         return str(address)
     if address.ipv4_mapped:
         return str(address.ipv4_mapped)
-    # One visitor usually holds a whole /64, so count it as one.
+
     return str(ip_network((address.packed, 64), strict=False))
 
 
@@ -57,6 +58,7 @@ def record_login_attempt(db: Session, client: str) -> None:
     Raises:
         HTTPException: If the client is over the limit (429).
     """
+    
     db.execute(
         text("""
             DELETE FROM login_attempts
