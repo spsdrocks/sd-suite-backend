@@ -105,11 +105,15 @@ signing in to the suite signs you in to AFFiNE.
 
 ## Protecting subdomains
 
-Off by default. When the API has `GET /auth/verify`, set `SUITE_AUTH`,
-`AFFINE_AUTH` or `MANGA_AUTH` to `auth_forward` and restart.
+On the home server, the suite, AFFiNE and Suwayomi require the suite login by
+default. `SUITE_AUTH`, `AFFINE_AUTH` and `MANGA_AUTH` control it: `auth_forward`
+requires the login, `auth_off` lets everyone through. Run `make build-up` after a
+change; `docker compose restart` does not pick it up. Suwayomi has no login of its
+own, so keep `MANGA_AUTH` on. Local development is off by default.
 
-- Return 2xx to allow, or a redirect to `https://auth.simonduke.dev` to refuse.
-  Caddy sends the original request in `X-Forwarded-Host` and `X-Forwarded-Uri`.
+- The gateway asks the API's `GET /auth/verify`. It returns 2xx to allow, a
+  redirect to `https://auth.simonduke.dev` for page loads, or a 401. Caddy sends
+  the original request in `X-Forwarded-Host` and `X-Forwarded-Uri`.
 - The session cookie needs `Domain=.simonduke.dev` to reach every subdomain.
 - The API and `auth.` are never behind it; protect API routes in FastAPI.
 - AFFiNE's desktop and mobile apps may not work behind it.

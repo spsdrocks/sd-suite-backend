@@ -9,8 +9,8 @@
 	}
 }
 
-# Auth is opt-in per subdomain: set <NAME>_AUTH=auth_forward in the env file.
-# The default, auth_off, lets every request through.
+# Set per subdomain with <NAME>_AUTH in the env file. The home server defaults to
+# auth_forward, local development to auth_off, which lets every request through.
 (auth_off) {
 }
 
