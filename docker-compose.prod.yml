@@ -22,9 +22,9 @@ services:
       AFFINE_HOST: affine.${DOMAIN:?}
       MANGA_HOST: manga.${DOMAIN:?}
       FRONTEND_UPSTREAM: frontend:3000
-      SUITE_AUTH: ${SUITE_AUTH:-auth_off}
-      AFFINE_AUTH: ${AFFINE_AUTH:-auth_off}
-      MANGA_AUTH: ${MANGA_AUTH:-auth_off}
+      SUITE_AUTH: ${SUITE_AUTH:-auth_forward}
+      AFFINE_AUTH: ${AFFINE_AUTH:-auth_forward}
+      MANGA_AUTH: ${MANGA_AUTH:-auth_forward}
 
   frontend:
     build: ${FRONTEND_PATH:-../sd-suite-frontend}
